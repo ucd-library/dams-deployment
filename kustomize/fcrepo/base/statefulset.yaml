@@ -15,7 +15,17 @@ spec:
       initContainers:
       - name: wait-for-other-pg
         image: busybox
-        command: ['sh', '-c', 'until nc -v -z "postgres" "5432" 2>&1 | grep -oE "open" ; do echo  "waiting for postgres"; sleep 2; done']
+        # sh runs as PID 1, which ignores SIGTERM unless a handler is installed.
+        # The trap + backgrounded sleep/wait lets the pod terminate promptly.
+        command:
+        - sh
+        - -c
+        - |
+          trap 'echo "caught SIGTERM, exiting"; exit 143' TERM INT
+          until nc -z -w 2 postgres 5432; do
+            echo "waiting for postgres"
+            sleep 2 & wait $!
+          done
       containers:
       - name: service
         image: us-west1-docker.pkg.dev/digital-ucdavis-edu/pub/fin-fcrepo:sandbox
