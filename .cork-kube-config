@@ -24,6 +24,7 @@
       "namespace" : "digital-prod",
       "kubeconfig" : {
         "roles" : {
+          "maintainer" : { "secret" : "kubeconfig-dams-prod-maintainer" },
           "admin" : { "secret" : "kubeconfig-dams-prod-admin" }
         }
       }
@@ -50,7 +51,7 @@
   "secrets" : {
     "dev" : [{
       "k8sName" : "kubeconfig",
-      "kubeconfig" : true
+      "kubeconfig" : "maintainer"
     },
     {
       "k8sName" : "dams-tls",
@@ -133,7 +134,7 @@
     }],
     "prod" : [{
         "k8sName" : "kubeconfig",
-        "kubeconfig" : true
+        "kubeconfig" : "maintainer"
       },
       {
         "k8sName" : "env-config",
