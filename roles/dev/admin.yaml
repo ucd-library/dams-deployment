@@ -1,0 +1,75 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: dams-dev-admin
+  namespace: cork-kube-access
+  labels:
+    cork-kube.library.ucdavis.edu/account: dams-dev-admin
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: dams-dev-admin-token
+  namespace: cork-kube-access
+  labels:
+    cork-kube.library.ucdavis.edu/account: dams-dev-admin
+  annotations:
+    kubernetes.io/service-account.name: dams-dev-admin
+type: kubernetes.io/service-account-token
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: dams-dev-admin-admin
+  namespace: digital-dev
+  labels:
+    cork-kube.library.ucdavis.edu/account: dams-dev-admin
+subjects:
+  - kind: ServiceAccount
+    name: dams-dev-admin
+    namespace: cork-kube-access
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: admin
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: cork-kube-volume-admin
+rules:
+  - apiGroups:
+      - ''
+    resources:
+      - persistentvolumes
+    verbs:
+      - get
+      - list
+      - watch
+      - create
+      - update
+      - patch
+      - delete
+  - apiGroups:
+      - storage.k8s.io
+    resources:
+      - storageclasses
+    verbs:
+      - get
+      - list
+      - watch
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: dams-dev-admin-volumes
+  labels:
+    cork-kube.library.ucdavis.edu/account: dams-dev-admin
+subjects:
+  - kind: ServiceAccount
+    name: dams-dev-admin
+    namespace: cork-kube-access
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: cork-kube-volume-admin
