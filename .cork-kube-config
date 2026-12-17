@@ -1,339 +1,430 @@
 {
-  "project" : "dams",
-
-  "environments" : {
-    "local-dev" : {
-      "project" : "ucdlib-dams",
-      "platform" : "docker-desktop",
-      "namespace" : "dams"
+  "project": "dams",
+  "environments": {
+    "local-dev": {
+      "project": "ucdlib-dams",
+      "platform": "docker-desktop",
+      "namespace": "dams"
     },
-    "dev" : {
-      "project" : "ucdlib-dams",
-      "platform" : "microk8s",
-      "namespace" : "digital-dev",
-      "kubeconfig" : {
-        "roles" : {
-          "maintainer" : { "secret" : "kubeconfig-dams-dev-maintainer" },
-          "admin" : { "secret" : "kubeconfig-dams-dev-admin" }
+    "dev": {
+      "project": "ucdlib-dams",
+      "platform": "microk8s",
+      "namespace": "digital-dev",
+      "kubeconfig": {
+        "roles": {
+          "maintainer": {
+            "secret": "kubeconfig-dams-dev-maintainer"
+          },
+          "admin": {
+            "secret": "kubeconfig-dams-dev-admin"
+          }
         }
       }
     },
-    "prod" : {
-      "project" : "ucdlib-dams",
-      "platform" : "microk8s",
-      "namespace" : "digital-prod",
-      "kubeconfig" : {
-        "roles" : {
-          "maintainer" : { "secret" : "kubeconfig-dams-prod-maintainer" },
-          "admin" : { "secret" : "kubeconfig-dams-prod-admin" }
+    "prod": {
+      "project": "ucdlib-dams",
+      "platform": "microk8s",
+      "namespace": "digital-prod",
+      "kubeconfig": {
+        "roles": {
+          "maintainer": {
+            "secret": "kubeconfig-dams-prod-maintainer"
+          },
+          "admin": {
+            "secret": "kubeconfig-dams-prod-admin"
+          }
         }
       }
     }
   },
-
-  "serviceTemplates" : {
-    "fin" : {
-      "sourceMount" : "kustomize/src-mounts/base-service.json",
-      "edit" : {"jsonpath": "spec.template.spec.containers[*].image", "value": "${__LOCAL_DEV_REGISTRY}/dams-base-service:sandbox"}
+  "serviceTemplates": {
+    "fin": {
+      "sourceMount": "kustomize/src-mounts/base-service.json",
+      "edit": {
+        "jsonpath": "spec.template.spec.containers[*].image",
+        "value": "${__LOCAL_DEV_REGISTRY}/dams-base-service:sandbox"
+      }
     },
-    "local-dev" : {
-      "localDev" : true,
-      "overlay" : ["local-dev"]
+    "local-dev": {
+      "localDev": true,
+      "overlay": [
+        "local-dev"
+      ]
     },
-    "dev" : {
-      "overlay" : ["dev"]
+    "dev": {
+      "overlay": [
+        "dev"
+      ]
     },
-    "prod" : {
-      "overlay" : ["prod"]
+    "prod": {
+      "overlay": [
+        "prod"
+      ]
     }
   },
-
-  "secrets" : {
-    "dev" : [{
-      "k8sName" : "kubeconfig",
-      "kubeconfig" : "maintainer"
-    },
-    {
-      "k8sName" : "dams-tls",
-      "tls" : true,
-      "certGcsmName" : "dams-wildcard-ssl-cert",
-      "keyGcsmName" : "dams-wildcard-ssl-key"
-    },
-    {
-      "k8sName" : "env-config",
-      "mappings" : [{
-        "gcsmName" : "dev-env",
-        "k8sProperty" : ".env"
-      }]
-    },
-    {
-      "k8sName" : "service-account",
-      "mappings" : [{
-        "gcsmName" : "production-service-account",
-        "k8sProperty" : "service-account.json"
-      }]
-    }],
-    "local-dev" : [
+  "secrets": {
+    "dev": [
       {
-        "k8sName" : "kubeconfig",
-        "kubeconfig" : true
+        "k8sName": "kubeconfig",
+        "kubeconfig": "maintainer"
       },
       {
-        "k8sName" : "env-config",
-        "mappings" : [{
-          "gcsmName" : "local-dev-env",
-          "k8sProperty" : ".env"
-        }]
+        "k8sName": "dams-tls",
+        "tls": true,
+        "certGcsmName": "dams-wildcard-ssl-cert",
+        "keyGcsmName": "dams-wildcard-ssl-key"
       },
       {
-        "k8sName" : "service-account",
-        "mappings" : [{
-          "gcsmName" : "local-dev-service-account",
-          "k8sProperty" : "service-account.json"
-        }]
+        "k8sName": "env-config",
+        "mappings": [
+          {
+            "gcsmName": "dev-env",
+            "k8sProperty": ".env"
+          }
+        ]
       },
       {
-        "k8sName" : "binary-mirror-message-key",
-        "mappings" : [{
-          "gcsmName" : "binary-mirror-message-key",
-          "k8sProperty" : "secret"
-        }]
-      },
-      {
-        "k8sName" : "binary-mirror-service-account-key",
-        "mappings" : [{
-          "gcsmName" : "binary-mirror-service-account-key",
-          "k8sProperty" : "secret"
-        }]
+        "k8sName": "service-account",
+        "mappings": [
+          {
+            "gcsmName": "production-service-account",
+            "k8sProperty": "service-account.json"
+          }
+        ]
       }
     ],
-    "sandbox" : [{
-        "k8sName" : "env-config",
-        "mappings" : [{
-          "gcsmName" : "production-env",
-          "k8sProperty" : ".env"
-        }]
+    "local-dev": [
+      {
+        "k8sName": "kubeconfig",
+        "kubeconfig": "maintainer"
       },
       {
-        "k8sName" : "service-account",
-        "mappings" : [{
-          "gcsmName" : "production-service-account",
-          "k8sProperty" : "service-account.json"
-        }]
+        "k8sName": "env-config",
+        "mappings": [
+          {
+            "gcsmName": "local-dev-env",
+            "k8sProperty": ".env"
+          }
+        ]
       },
       {
-        "k8sName" : "dams-wildcard-ssl",
-        "mappings" : [{
-          "gcsmName" : "dams-wildcard-ssl-cert",
-          "k8sProperty" : "dams-ssl.crt"
-        },
-        {
-          "gcsmName" : "dams-wildcard-ssl-key",
-          "k8sProperty" : "dams-ssl.key"
-        }]
-    }],
-    "prod" : [{
-        "k8sName" : "kubeconfig",
-        "kubeconfig" : "maintainer"
+        "k8sName": "service-account",
+        "mappings": [
+          {
+            "gcsmName": "local-dev-service-account",
+            "k8sProperty": "service-account.json"
+          }
+        ]
       },
       {
-        "k8sName" : "env-config",
-        "mappings" : [{
-          "gcsmName" : "production-env",
-          "k8sProperty" : ".env"
-        }]
+        "k8sName": "binary-mirror-message-key",
+        "mappings": [
+          {
+            "gcsmName": "binary-mirror-message-key",
+            "k8sProperty": "secret"
+          }
+        ]
       },
       {
-        "k8sName" : "service-account",
-        "mappings" : [{
-          "gcsmName" : "production-service-account",
-          "k8sProperty" : "service-account.json"
-        }]
+        "k8sName": "binary-mirror-service-account-key",
+        "mappings": [
+          {
+            "gcsmName": "binary-mirror-service-account-key",
+            "k8sProperty": "secret"
+          }
+        ]
+      }
+    ],
+    "sandbox": [
+      {
+        "k8sName": "env-config",
+        "mappings": [
+          {
+            "gcsmName": "production-env",
+            "k8sProperty": ".env"
+          }
+        ]
       },
       {
-        "k8sName" : "dams-tls",
-        "tls" : true,
-        "certGcsmName" : "dams-ssl-cert",
-        "keyGcsmName" : "dams-ssl-key"
+        "k8sName": "service-account",
+        "mappings": [
+          {
+            "gcsmName": "production-service-account",
+            "k8sProperty": "service-account.json"
+          }
+        ]
       },
       {
-        "k8sName" : "dams-wildcard-tls",
-        "tls" : true,
-        "certGcsmName" : "dams-wildcard-ssl-cert",
-        "keyGcsmName" : "dams-wildcard-ssl-key"
+        "k8sName": "dams-wildcard-ssl",
+        "mappings": [
+          {
+            "gcsmName": "dams-wildcard-ssl-cert",
+            "k8sProperty": "dams-ssl.crt"
+          },
+          {
+            "gcsmName": "dams-wildcard-ssl-key",
+            "k8sProperty": "dams-ssl.key"
+          }
+        ]
+      }
+    ],
+    "prod": [
+      {
+        "k8sName": "kubeconfig",
+        "kubeconfig": "maintainer"
+      },
+      {
+        "k8sName": "env-config",
+        "mappings": [
+          {
+            "gcsmName": "production-env",
+            "k8sProperty": ".env"
+          }
+        ]
+      },
+      {
+        "k8sName": "service-account",
+        "mappings": [
+          {
+            "gcsmName": "production-service-account",
+            "k8sProperty": "service-account.json"
+          }
+        ]
+      },
+      {
+        "k8sName": "dams-tls",
+        "tls": true,
+        "certGcsmName": "dams-ssl-cert",
+        "keyGcsmName": "dams-ssl-key"
+      },
+      {
+        "k8sName": "dams-wildcard-tls",
+        "tls": true,
+        "certGcsmName": "dams-wildcard-ssl-cert",
+        "keyGcsmName": "dams-wildcard-ssl-key"
       }
     ]
   },
-
-  "services" : [
+  "services": [
     {
-      "path" : "kustomize/ocfl-volume",
-      "environments" : {
-        "local-dev" : {
-          "template" : "local-dev",
-          "edit" : {"jsonpath": "spec.hostPath.path", "value": "${__DIRNAME}/ocfl-volume"}
+      "path": "kustomize/ocfl-volume",
+      "environments": {
+        "local-dev": {
+          "template": "local-dev",
+          "edit": {
+            "jsonpath": "spec.hostPath.path",
+            "value": "${__DIRNAME}/ocfl-volume"
+          }
         },
-        "dev" : {
-          "template" : "dev",
-          "edit" : {"jsonpath": "spec.hostPath.path", "value": "/microk8s/volumes/ocfl-volume"}
+        "dev": {
+          "template": "dev",
+          "edit": {
+            "jsonpath": "spec.hostPath.path",
+            "value": "/microk8s/volumes/ocfl-volume"
+          }
         },
-        "prod" : {
-          "ignore" : true
+        "prod": {
+          "ignore": true
         }
       }
     },
     {
-      "path" : "kustomize/nfs-server",
-      "environments" : {
-        "local-dev" : {
-          "ignore" : true
+      "path": "kustomize/nfs-server",
+      "environments": {
+        "local-dev": {
+          "ignore": true
         },
-        "dev" : {
-          "ignore" : true
+        "dev": {
+          "ignore": true
         },
-        "prod" : {
-          "ignore" : true
+        "prod": {
+          "ignore": true
         }
       }
     },
     {
-      "path" : "kustomize/gcs-fuse",
-      "environments" : {
-        "local-dev" : {
-          "template" : "local-dev",
-          "edit" : {"jsonpath": "spec.hostPath.path", "value": "${__DIRNAME}/gcs-fuse-volume"}
+      "path": "kustomize/gcs-fuse",
+      "environments": {
+        "local-dev": {
+          "template": "local-dev",
+          "edit": {
+            "jsonpath": "spec.hostPath.path",
+            "value": "${__DIRNAME}/gcs-fuse-volume"
+          }
         },
-        "dev" : {
-          "ignore" : true,
-          "template" : "dev",
-          "edit" : {"jsonpath": "spec.hostPath.path", "value": "/microk8s/volumes/gcs-fuse-volume"}
+        "dev": {
+          "ignore": true,
+          "template": "dev",
+          "edit": {
+            "jsonpath": "spec.hostPath.path",
+            "value": "/microk8s/volumes/gcs-fuse-volume"
+          }
         },
-        "prod" : {
-          "ignore" : true
+        "prod": {
+          "ignore": true
         }
       }
     },
     {
-      "path" : "kustomize/postgres",
-      "environments" : {
-        "local-dev" : {
-          "template" : "local-dev",
-          "edit" : {"jsonpath": "spec.template.spec.containers[*].image", "value": "${__LOCAL_DEV_REGISTRY}/fin-postgres:sandbox"}
+      "path": "kustomize/postgres",
+      "environments": {
+        "local-dev": {
+          "template": "local-dev",
+          "edit": {
+            "jsonpath": "spec.template.spec.containers[*].image",
+            "value": "${__LOCAL_DEV_REGISTRY}/fin-postgres:sandbox"
+          }
         }
       }
     },
     {
-      "path" : "kustomize/fcrepo",
-      "environments" : {
-        "local-dev" : {
-          "template" : "local-dev",
-          "edit" : {"jsonpath": "spec.template.spec.containers[*].image", "value": "${__LOCAL_DEV_REGISTRY}/fin-fcrepo:sandbox"}
+      "path": "kustomize/fcrepo",
+      "environments": {
+        "local-dev": {
+          "template": "local-dev",
+          "edit": {
+            "jsonpath": "spec.template.spec.containers[*].image",
+            "value": "${__LOCAL_DEV_REGISTRY}/fin-fcrepo:sandbox"
+          }
         }
       }
     },
     {
-      "path" : "kustomize/fcrepo-ro",
-      "ignore" : true,
-      "environments" : {
-        "local-dev" : {}
+      "path": "kustomize/fcrepo-ro",
+      "ignore": true,
+      "environments": {
+        "local-dev": {}
       }
     },
-    { 
-      "path" : "kustomize/elastic-search",
-      "environments" : {
-        "local-dev" : {
-          "template" : "local-dev",
-          "edit" : {"jsonpath": "spec.template.spec.containers[*].image", "value": "${__LOCAL_DEV_REGISTRY}/fin-elastic-search:sandbox"}
+    {
+      "path": "kustomize/elastic-search",
+      "environments": {
+        "local-dev": {
+          "template": "local-dev",
+          "edit": {
+            "jsonpath": "spec.template.spec.containers[*].image",
+            "value": "${__LOCAL_DEV_REGISTRY}/fin-elastic-search:sandbox"
+          }
         }
       }
     },
     {
-      "path" : "kustomize/kibana"
-    },
-       {
-      "path" : "kustomize/image-prepuller"
+      "path": "kustomize/kibana"
     },
     {
-      "path" : "kustomize/pg-rest",
-      "environments" : {
-        "local-dev" : {
-          "template" : "local-dev",
-          "edit" : {"jsonpath": "spec.template.spec.containers[*].image", "value": "${__LOCAL_DEV_REGISTRY}/fin-pg-rest:sandbox"}
+      "path": "kustomize/image-prepuller"
+    },
+    {
+      "path": "kustomize/pg-rest",
+      "environments": {
+        "local-dev": {
+          "template": "local-dev",
+          "edit": {
+            "jsonpath": "spec.template.spec.containers[*].image",
+            "value": "${__LOCAL_DEV_REGISTRY}/fin-pg-rest:sandbox"
+          }
         }
       }
     },
     {
-      "path" : "kustomize/rabbitmq",
-      "environments" : {
-        "local-dev" : {
-          "template" : "local-dev",
-          "edit" : {"jsonpath": "spec.template.spec.containers[*].image", "value": "${__LOCAL_DEV_REGISTRY}/fin-rabbitmq:sandbox"}
+      "path": "kustomize/rabbitmq",
+      "environments": {
+        "local-dev": {
+          "template": "local-dev",
+          "edit": {
+            "jsonpath": "spec.template.spec.containers[*].image",
+            "value": "${__LOCAL_DEV_REGISTRY}/fin-rabbitmq:sandbox"
+          }
         }
       }
     },
     {
-      "path" : "kustomize/redis"
-    },
-    { 
-      "path" : "kustomize/fin/gateway",
-      "group" : "fin",
-      "environments" : {
-        "local-dev" : {
-          "template" : ["local-dev", "fin"],
-          "sourceMount" : "kustomize/src-mounts/client.json"
-        }
-      }
+      "path": "kustomize/redis"
     },
     {
-      "path" : "kustomize/fin/dbsync",
-      "group" : "fin",
-      "environments" : {
-        "local-dev" : {
-          "template" : ["local-dev", "fin"],
-          "sourceMount" : "kustomize/src-mounts/client.json"
-        }
-      }
-    },
-    {
-      "path" : "kustomize/fin/uber",
-      "group" : "fin",
-      "environments" : {
-        "local-dev" : {
-          "template" : ["local-dev", "fin"],
-          "edit" : [
-            {"jsonpath": "spec.template.spec.containers[*].env[?(@.name=='K8S_COLLECTION_IMPORT_IMAGE')].value", "value": "${__LOCAL_DEV_REGISTRY}/dams-base-service:sandbox"},
-            {"jsonpath": "spec.template.spec.containers[*].env[?(@.name=='K8S_COLLECTION_IMPORT_LOCAL_DEV_HOST_PATH')].value", "value": "${__DIRNAME}/collection-import"}
+      "path": "kustomize/fin/gateway",
+      "group": "fin",
+      "environments": {
+        "local-dev": {
+          "template": [
+            "local-dev",
+            "fin"
           ],
-          "sourceMount" : "kustomize/src-mounts/collection-import.json"
+          "sourceMount": "kustomize/src-mounts/client.json"
         }
       }
     },
     {
-      "path" : "kustomize/fin/workflow",
-      "group" : "fin",
-      "environments" : {
-        "local-dev" : {
-          "template" : ["local-dev", "fin"]
+      "path": "kustomize/fin/dbsync",
+      "group": "fin",
+      "environments": {
+        "local-dev": {
+          "template": [
+            "local-dev",
+            "fin"
+          ],
+          "sourceMount": "kustomize/src-mounts/client.json"
         }
       }
     },
     {
-      "path" : "kustomize/fin/gcs",
-      "group" : "fin",
-      "environments" : {
-        "local-dev" : {
-          "template" : ["local-dev", "fin"]
+      "path": "kustomize/fin/uber",
+      "group": "fin",
+      "environments": {
+        "local-dev": {
+          "template": [
+            "local-dev",
+            "fin"
+          ],
+          "edit": [
+            {
+              "jsonpath": "spec.template.spec.containers[*].env[?(@.name=='K8S_COLLECTION_IMPORT_IMAGE')].value",
+              "value": "${__LOCAL_DEV_REGISTRY}/dams-base-service:sandbox"
+            },
+            {
+              "jsonpath": "spec.template.spec.containers[*].env[?(@.name=='K8S_COLLECTION_IMPORT_LOCAL_DEV_HOST_PATH')].value",
+              "value": "${__DIRNAME}/collection-import"
+            }
+          ],
+          "sourceMount": "kustomize/src-mounts/collection-import.json"
         }
       }
     },
     {
-      "path" : "kustomize/ucd-lib-client",
-      "group" : "fin",
-      "environments" : {
-        "local-dev" : {
-          "template" : "local-dev",
-          "edit" : {"jsonpath": "spec.template.spec.containers[*].image", "value": "${__LOCAL_DEV_REGISTRY}/dams-base-service:sandbox"},
-          "sourceMount" : [
+      "path": "kustomize/fin/workflow",
+      "group": "fin",
+      "environments": {
+        "local-dev": {
+          "template": [
+            "local-dev",
+            "fin"
+          ]
+        }
+      }
+    },
+    {
+      "path": "kustomize/fin/gcs",
+      "group": "fin",
+      "environments": {
+        "local-dev": {
+          "template": [
+            "local-dev",
+            "fin"
+          ]
+        }
+      }
+    },
+    {
+      "path": "kustomize/ucd-lib-client",
+      "group": "fin",
+      "environments": {
+        "local-dev": {
+          "template": "local-dev",
+          "edit": {
+            "jsonpath": "spec.template.spec.containers[*].image",
+            "value": "${__LOCAL_DEV_REGISTRY}/dams-base-service:sandbox"
+          },
+          "sourceMount": [
             "kustomize/src-mounts/client.json",
             "kustomize/src-mounts/base-service.json"
           ]
@@ -341,41 +432,62 @@
       }
     },
     {
-      "path" : "kustomize/iiif",
-      "group" : "fin",
-      "environments" : {
-        "local-dev" : {
-          "template" : "local-dev",
-          "edit": {"jsonpath": "spec.template.spec.containers[*].image", "value": "${__LOCAL_DEV_REGISTRY}/dams-iipimage-server:sandbox"}
+      "path": "kustomize/iiif",
+      "group": "fin",
+      "environments": {
+        "local-dev": {
+          "template": "local-dev",
+          "edit": {
+            "jsonpath": "spec.template.spec.containers[*].image",
+            "value": "${__LOCAL_DEV_REGISTRY}/dams-iipimage-server:sandbox"
+          }
         }
       }
     },
     {
-      "path" : "kustomize/fin/init",
-      "environments" : {
-        "local-dev" : {
-          "template" : ["local-dev"],
-          "sourceMount" : "kustomize/src-mounts/base-service.json",
-          "edit": {"jsonpath": "spec.template.spec.containers[*].image", "value": "${__LOCAL_DEV_REGISTRY}/dams-init:sandbox"}
+      "path": "kustomize/fin/init",
+      "environments": {
+        "local-dev": {
+          "template": [
+            "local-dev"
+          ],
+          "sourceMount": "kustomize/src-mounts/base-service.json",
+          "edit": {
+            "jsonpath": "spec.template.spec.containers[*].image",
+            "value": "${__LOCAL_DEV_REGISTRY}/dams-init:sandbox"
+          }
         }
       }
     },
     {
-      "path" : "kustomize/configmap",
-      "environments" : {
-        "sandbox" : {"ignore" : true},
-        "prod" : {"ignore" : true}
+      "path": "kustomize/configmap",
+      "environments": {
+        "sandbox": {
+          "ignore": true
+        },
+        "prod": {
+          "ignore": true
+        }
       }
     },
     {
-      "path" : "kustomize/fin/binary-mirror",
-      "sourceMount" : "kustomize/src-mounts/mirror.json",
-      "environments" : {
-        "sandbox" : {"ignore" : true},
-        "dev" : {"ignore" : true},
-        "prod" : {"ignore" : true}
+      "path": "kustomize/fin/binary-mirror",
+      "sourceMount": "kustomize/src-mounts/mirror.json",
+      "environments": {
+        "sandbox": {
+          "ignore": true
+        },
+        "dev": {
+          "ignore": true
+        },
+        "prod": {
+          "ignore": true
+        }
       }
+    },
+    {
+      "path": "./networking/default-ns-isolation",
+      "group": "networking"
     }
   ]
-  
 }
